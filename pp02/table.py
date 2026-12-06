@@ -1,14 +1,8 @@
-# This Python file uses the following encoding: utf-8
 import sys
 
 from PyQt5.QtWidgets import QApplication, QWidget, QTableWidgetItem, QMessageBox, QInputDialog
 from PyQt5.QtCore import Qt, QEvent
 from podcl import Connect
-
-# Important:
-# You need to run the following command to generate the ui_form.py file
-#     pyside6-uic form.ui -o ui_form.py, or
-#     pyside2-uic form.ui -o ui_form.py
 from form2 import Ui_Widget2
 
 class Widget2(QWidget):
@@ -42,21 +36,19 @@ class Widget2(QWidget):
         self.ui.spisat.setEnabled(True)
         self.ui.add.setEnabled(True)
         self.ui.izm.setEnabled(True)
-        #self.ui.tableWidget.setRowCount(len(self.data))
-        #self.ui.tableWidget.setColumnCount(len(self.data[0]))
         self.ui.tableWidget.setRowCount(len(self.data))
         self.ui.tableWidget.setColumnCount(len(headers))
         self.ui.tableWidget.setHorizontalHeaderLabels(headers)
-        for row_num, row_data in enumerate(self.data):
+        for row, row_data in enumerate(self.data):
             for col_num, cell_data in enumerate(row_data):
                 item=QTableWidgetItem(str(cell_data))
-                self.ui.tableWidget.setItem(row_num, col_num, item)
+                self.ui.tableWidget.setItem(row, col_num, item)
                 self.ui.tabob.setEnabled(False)
                 self.ui.zap2.setEnabled(True)
                 self.ui.zap3.setEnabled(True)
                 if col_num == 0:
                     item.setFlags(item.flags() & ~Qt.ItemIsEditable)
-                    self.ui.tableWidget.setItem(row_num, col_num, item)
+                    self.ui.tableWidget.setItem(row, col_num, item)
 
     def tabob(self):
         self.insert()
@@ -70,8 +62,6 @@ class Widget2(QWidget):
         headers2 = [desc[0] for desc in self.connect.cur.description]
         self.ui.tableWidget.setHorizontalHeaderLabels(headers2)
         self.data2 = self.connect.cur.fetchall()
-        #self.ui.tableWidget.setRowCount(len(self.data2))
-        #self.ui.tableWidget.setColumnCount(len(self.data2[0]))
         self.ui.tableWidget.setRowCount(len(self.data2))
         self.ui.tableWidget.setColumnCount(len(headers2))
         self.ui.tableWidget.setHorizontalHeaderLabels(headers2)
@@ -97,8 +87,6 @@ class Widget2(QWidget):
         self.ui.tableWidget.setRowCount(len(self.data3))
         self.ui.tableWidget.setColumnCount(len(headers3))
         self.ui.tableWidget.setHorizontalHeaderLabels(headers3)
-        #self.ui.tableWidget.setRowCount(len(self.data3))
-        #self.ui.tableWidget.setColumnCount(len(self.data3[0]))
         for row3_num, row3_data in enumerate(self.data3):
             for col3_num, cell3_data in enumerate(row3_data):
                 item = QTableWidgetItem(str(cell3_data))
@@ -134,6 +122,8 @@ class Widget2(QWidget):
                 self.ui.tabob.setEnabled(True)
                 self.ui.tabspis.setEnabled(True)
                 self.ui.tabmesta.setEnabled(True)
+                self.ui.tableWidget.resizeColumnsToContents()
+
 
 
     def zap3(self):
@@ -206,6 +196,14 @@ class Widget2(QWidget):
             return
         if self.ui.tableWidget.item(row, 0) is None:
             return
+        for col in range(4):
+            if self.ui.tableWidget.item(row, col) is None:
+                QMessageBox.warning(
+                    self,
+                    "Ошибка",
+                    "Заполните все поля"
+                )
+                return
         nomer = self.ui.tableWidget.item(row, 0).text()
         tip = self.ui.tableWidget.item(row, 1).text()
         god = self.ui.tableWidget.item(row, 2).text()
@@ -262,4 +260,4 @@ class Widget2(QWidget):
                     self.sort_spis = Qt.AscendingOrder
 
     def vihod(self):
-        self.exit()
+        QApplication.quit()
