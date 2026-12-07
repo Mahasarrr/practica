@@ -25,6 +25,7 @@ class Widget2(QWidget):
         self.ui.add.clicked.connect(self.add)
         self.ui.izm.clicked.connect(self.izm)
         self.ui.spisat.clicked.connect(self.spisat)
+        self.ui.users.clicked.connect(self.users)
         self.ui.exit.clicked.connect(self.vihod)
 
     def insert(self):
@@ -124,8 +125,6 @@ class Widget2(QWidget):
                 self.ui.tabmesta.setEnabled(True)
                 self.ui.tableWidget.resizeColumnsToContents()
 
-
-
     def zap3(self):
         self.connect.cur.execute('SELECT oborudovanie.unical_nomer AS "Уникальный номер", tip.naimenovanie AS "Тип оборудования" FROM oborudovanie JOIN tip ON oborudovanie.id_tipa = tip.id_tipa WHERE oborudovanie.id_mesta IS NULL')
         headers5 = [desc[0] for desc in self.connect.cur.description]
@@ -166,6 +165,8 @@ class Widget2(QWidget):
                 self.insert()
         elif self.table == 'rabochie_mesta':
             self.izm_mesta()
+        elif self.table == 'users':
+            self.izm_users()
 
     def izm_mesta(self):
         row = self.ui.tableWidget.currentRow()
@@ -180,6 +181,20 @@ class Widget2(QWidget):
             QMessageBox.information(self, 'Сообщение', 'Запись обновлена')
             self.tabmesta()
 
+    def izm_users(self):
+        row=self.ui.tableWidget.currentRow()
+        login=self.ui.tableWidget.item(row, 0).text()
+        rol=self.ui.tableWidget.item(row, 1).text()
+        id_terrotorii=self.ui.tableWidget.item(row, 2).text() or None
+        id_sotrudnika=self.ui.tableWidget.item(row, 3).text() or None
+        self.connect.cur.execute(f"SELECT * from users where login='{login}'")
+        str3=self.connect.cur.fetchone()
+        if str3:
+            self.connect.cur.execute(f"UPDATE users set rol='{rol}', id_terrotorii={id_terrotorii or 'NULL'}, id_sotrudnika={id_sotrudnika or 'NULL'} where login='{login}'")
+            self.connect.con.commit()
+            QMessageBox.information(self, 'Сообщение', 'Запись обновлена')
+            self.users()
+
     def eventFilter(self, obj, event):
         if obj == self.ui.tableWidget and event.type() == QEvent.KeyPress:
             if event.key() == Qt.Key_Return or event.key() == Qt.Key_Enter:
@@ -187,6 +202,8 @@ class Widget2(QWidget):
                     self.saveob()
                 elif self.table == 'rabochie_mesta':
                     self.savemest()
+                elif self.table == 'users':
+                    self.izm_users()
                 return True
         return super().eventFilter(obj, event)
 
@@ -258,6 +275,25 @@ class Widget2(QWidget):
                     self.sort_spis = Qt.DescendingOrder
                 else:
                     self.sort_spis = Qt.AscendingOrder
+
+    def users(self):
+        self.table='users'
+        self.connect.cur.execute('SELECT login, rol, id_terrotorii, id_sotrudnika FROM users')
+        headers=['Логин', 'Роль', 'ID территории', 'ID сотрудника']
+        self.data6=self.connect.cur.fetchall()
+        self.ui.tableWidget.setRowCount(len(self.data6))
+        self.ui.tableWidget.setColumnCount(len(headers))
+        self.ui.tableWidget.setHorizontalHeaderLabels(headers)
+        for row, row_data in enumerate(self.data6):
+            for col, col_data in enumerate(row_data):
+                item=QTableWidgetItem('' if col_data is None else str(col_data))
+                if col == 0:
+                    item.setFlags(item.flags() & ~Qt.ItemIsEditable)
+                self.ui.tableWidget.setItem(row, col, item)
+                self.ui.spisat.setEnabled(False)
+                self.ui.add.setEnabled(False)
+                self.ui.izm.setEnabled(True)
+
 
     def vihod(self):
         QApplication.quit()
