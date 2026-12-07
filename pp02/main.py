@@ -5,10 +5,7 @@ from PyQt5.QtWidgets import QApplication, QWidget, QMessageBox
 from PyQt5 import uic
 from podcl import Connect
 from table import Widget2
-# Important:
-# You need to run the following command to generate the ui_form.py file
-#     pyside6-uic form.ui -o ui_form.py, or
-#     pyside2-uic form.ui -o ui_form.py
+from ruc import Widget3
 from form1 import Ui_Widget1
 
 class Widget1(QWidget):
@@ -17,7 +14,7 @@ class Widget1(QWidget):
         self.ui = Ui_Widget1()
         self.ui.setupUi(self)
         self.connect=Connect()
-        self.tab=Widget2()
+        self.okno = None
         self.login = 0
         self.parol = 0
         self.ui.vhod.clicked.connect(self.auth)
@@ -28,15 +25,23 @@ class Widget1(QWidget):
         self.parol = self.ui.parol.text()
         hash_parol = hashlib.sha256(self.parol.encode()).hexdigest()
         cursor = self.connect.cur
-        cursor.execute(f"SELECT login, parol  FROM users WHERE login = '{self.login}' AND parol = '{hash_parol}'")
+        cursor.execute("SELECT rol, id_terrotorii, id_sotrudnika FROM users WHERE login = %s AND parol = %s", (self.login, hash_parol))
         outpu = cursor.fetchone()
-        print(outpu)
-        if outpu != None:
-            QMessageBox.information(self, "Сообщение", "Вход совершен")
-            self.destroy()
-            self.tab.show()
-        else:
+        if outpu is None:
             QMessageBox.information(self, "Сообщение", "Пользователь не зарегестрирован")
+            return
+
+        rol, id_terrotorii, id_sotrudnika = outpu
+        if rol == 'Администратор':
+            self.okno = Widget2()
+        elif rol == 'Руководитель территории':
+            self.okno = Widget3(id_terrotorii)
+        else:
+            QMessageBox.warning(self, "Предупреждение", f"Для роли {rol} пока нет окна")
+            return
+        QMessageBox.information(self, "Сообщение", "Вход совершен")
+        self.okno.show()
+        self.close()
 
     def reg(self):
         self.login = self.ui.login.text()
