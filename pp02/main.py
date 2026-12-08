@@ -1,4 +1,3 @@
-# This Python file uses the following encoding: utf-8
 import sys
 import hashlib
 from PyQt5.QtWidgets import QApplication, QWidget, QMessageBox
@@ -6,6 +5,8 @@ from PyQt5 import uic
 from podcl import Connect
 from table import Widget2
 from ruc import Widget3
+from sot import Widget4
+from sk import Widget5
 from form1 import Ui_Widget1
 
 class Widget1(QWidget):
@@ -36,6 +37,10 @@ class Widget1(QWidget):
             self.okno = Widget2()
         elif rol == 'Руководитель территории':
             self.okno = Widget3(id_terrotorii)
+        elif rol == 'Сотрудник':
+            self.okno=Widget4(id_sotrudnika)
+        elif rol == 'Администратор склада':
+            self.okno=Widget5()
         else:
             QMessageBox.warning(self, "Предупреждение", f"Для роли {rol} пока нет окна")
             return

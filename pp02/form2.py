@@ -170,3 +170,4 @@ class Ui_Widget2(object):
         self.add.setText(_translate("Widget2", "Добавить"))
         self.izm.setText(_translate("Widget2", "Изменить"))
         self.spisat.setText(_translate("Widget2", "Списать"))
+

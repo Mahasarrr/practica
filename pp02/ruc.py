@@ -1,5 +1,4 @@
 import sys
-
 from PyQt5.QtWidgets import QApplication, QWidget, QTableWidgetItem, QMessageBox, QInputDialog
 from PyQt5.QtCore import Qt, QEvent
 from podcl import Connect
