@@ -20,4 +20,3 @@ class Connect:
             print('Ошибка соединения')
             print(e)
 
-

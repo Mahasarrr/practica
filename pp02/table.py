@@ -31,8 +31,7 @@ class Widget2(QWidget):
     def insert(self):
         self.table = "oborudovanie"
         self.connect.cur.execute('SELECT * FROM public.oborudovanie')
-        headers = [desc[0] for desc in self.connect.cur.description]
-        self.ui.tableWidget.setHorizontalHeaderLabels(headers)
+        headers = ['Уникальный номер', 'ID Типа', 'Год выпуска', 'Рабочее место']
         self.data=self.connect.cur.fetchall()
         self.ui.spisat.setEnabled(True)
         self.ui.add.setEnabled(True)
@@ -41,15 +40,15 @@ class Widget2(QWidget):
         self.ui.tableWidget.setColumnCount(len(headers))
         self.ui.tableWidget.setHorizontalHeaderLabels(headers)
         for row, row_data in enumerate(self.data):
-            for col_num, cell_data in enumerate(row_data):
-                item=QTableWidgetItem(str(cell_data))
-                self.ui.tableWidget.setItem(row, col_num, item)
+            for col, col_data in enumerate(row_data):
+                item=QTableWidgetItem(str(col_data))
+                self.ui.tableWidget.setItem(row, col, item)
                 self.ui.tabob.setEnabled(False)
                 self.ui.zap2.setEnabled(True)
                 self.ui.zap3.setEnabled(True)
-                if col_num == 0:
+                if col == 0:
                     item.setFlags(item.flags() & ~Qt.ItemIsEditable)
-                    self.ui.tableWidget.setItem(row, col_num, item)
+                    self.ui.tableWidget.setItem(row, col, item)
 
     def tabob(self):
         self.insert()
@@ -60,12 +59,11 @@ class Widget2(QWidget):
     def tabspis(self):
         self.table = "spisannoe"
         self.connect.cur.execute('SELECT * from spisannoe_oborudovanie')
-        headers2 = [desc[0] for desc in self.connect.cur.description]
-        self.ui.tableWidget.setHorizontalHeaderLabels(headers2)
+        headers=['Уникальный номер', 'Тип', 'Год выпуска', 'Дата списания', 'Причина']
         self.data2 = self.connect.cur.fetchall()
         self.ui.tableWidget.setRowCount(len(self.data2))
-        self.ui.tableWidget.setColumnCount(len(headers2))
-        self.ui.tableWidget.setHorizontalHeaderLabels(headers2)
+        self.ui.tableWidget.setColumnCount(len(headers))
+        self.ui.tableWidget.setHorizontalHeaderLabels(headers)
         for row2_num, row2_data in enumerate(self.data2):
             for col2_num, cell2_data in enumerate(row2_data):
                 item = QTableWidgetItem(str(cell2_data))
@@ -82,12 +80,11 @@ class Widget2(QWidget):
     def tabmesta(self):
         self.table = "rabochie_mesta"
         self.connect.cur.execute('SELECT * from rabochie_mesta')
-        headers3 = [desc[0] for desc in self.connect.cur.description]
-        self.ui.tableWidget.setHorizontalHeaderLabels(headers3)
+        headers=['Место', 'ID Кабинета', 'ID Сотрудника']
         self.data3 = self.connect.cur.fetchall()
         self.ui.tableWidget.setRowCount(len(self.data3))
-        self.ui.tableWidget.setColumnCount(len(headers3))
-        self.ui.tableWidget.setHorizontalHeaderLabels(headers3)
+        self.ui.tableWidget.setColumnCount(len(headers))
+        self.ui.tableWidget.setHorizontalHeaderLabels(headers)
         for row3_num, row3_data in enumerate(self.data3):
             for col3_num, cell3_data in enumerate(row3_data):
                 item = QTableWidgetItem(str(cell3_data))
