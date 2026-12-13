@@ -110,3 +110,4 @@ class Ui_Widget3(object):
         self.pushButton_2.setText(_translate("Widget", "Здания"))
         self.pushButton_3.setText(_translate("Widget", "Сотрудники"))
         self.pushButton_4.setText(_translate("Widget", "Рабочие места"))
+
