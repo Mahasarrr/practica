@@ -83,3 +83,4 @@ class Widget3(QWidget):
 
     def vihod(self):
         QApplication.quit()
+
